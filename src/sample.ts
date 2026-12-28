@@ -23,10 +23,10 @@ export function sample(s: Scenario) {
         }
         fixes++
       }
-      costs.push((calls * m.cents * 36 + fixes * s.pay * s.seconds) / 3600)
+      costs.push(calls * m.cents * 36 + fixes * s.pay * s.seconds)
     }
     costs.sort((a,b) => a-b)
-    return { mean: costs.reduce((a,b) => a+b, 0) / batches,
-      low: costs[batches / 20], high: costs[batches - 1 - batches / 20] }
+    return { mean: costs.reduce((a,b) => a+b, 0) / (3600 * batches),
+      low: costs[batches / 20] / 3600, high: costs[batches - 1 - batches / 20] / 3600 }
   })
 }

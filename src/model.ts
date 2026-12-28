@@ -33,7 +33,7 @@ export function line(s: Scenario, m: Model) {
   const calls = s.tasks * (100 + extra) / 100
   const fixes = s.tasks * unresolved / 10000
   const fees = s.tasks * base / 36e6
-  const labor = fixes * s.seconds * s.pay / 3600
+  const labor = slope * s.tasks * s.seconds / 36e6
   return { calls, extra: s.tasks * extra / 100, fixes, fees, labor, base, slope,
     cost: (seconds: number) => (base + slope * seconds) * s.tasks / 36e6,
     total: (base + slope * s.seconds) * s.tasks / 36e6 }
@@ -51,6 +51,7 @@ export function compare(s: Scenario) {
 }
 
 export function retryAdvice(s: Scenario, m: Model) {
+  if (!s.retries) return 'Retries are off. Every first failure goes to manual review.'
   if (m.first === 100) return 'No failures to retry.'
   const avoided = m.retry * s.seconds * s.pay
   const fee = m.cents * 3600

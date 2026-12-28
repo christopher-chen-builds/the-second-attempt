@@ -32,6 +32,14 @@ Pick A. Keep 10,000 tasks, one retry and $60/hour. A costs 2¢ per call with 80%
 
 B spends $780 more on calls but avoids 396 fixes. At $1 per minute, the break-even time is 60 × 780 ÷ 396 ≈ 118.1818 seconds. At three minutes B saves $408.
 
+## When repeat failures change the answer
+
+At one minute, A can spend its $780 call-fee advantage on 780 more fixes than B. B needs four, so A ties at 784 fixes. That requires 1,216 successes among A’s 2,000 retries, or **60.8% conditional success**.
+
+Try **Independent retries** at **1 min**. In **Edit assumptions**, leave both first-pass rates and B’s retry rate alone. Set A’s retry success to 61% and A saves $4. Lower it to 60% and B saves $16. The inputs use whole percentages, so these two settings bracket the tie.
+
+Choose **Repeated failures** to make both retry rates zero. A now pays $240 for calls and $2,000 for fixes. B pays $1,020 and $200. B saves $1,020 and the lines cross at 26 seconds. Turning retries off in this example saves $40 on A and $20 on B because none of the extra calls would resolve a task.
+
 ## How it works
 
 For N tasks let c be the dollar price of an attempt, p the first-pass probability, q the retry probability **given a failure**, and b either zero or one retry. Harder tasks can be overrepresented among failures, so q is independently editable.

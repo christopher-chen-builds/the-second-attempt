@@ -27,7 +27,7 @@
   }
 </script>
 <div class="plot" bind:clientWidth={width} bind:clientHeight={h}>
-  <svg width="100%" height={h} role="img" aria-label="Expected cost from 0 to 240 seconds. A rises from {money(result.A.fees)} to {money(result.A.cost(240))}. B rises from {money(result.B.fees)} to {money(result.B.cost(240))}. At {s.seconds} seconds A costs {money(result.A.total)} and B costs {money(result.B.total)}.">
+  <svg width="100%" height={h} role="img" aria-label="Expected cost from 0 to 240 seconds. At zero seconds A costs {money(result.A.fees)} and B costs {money(result.B.fees)}. At 240 seconds A costs {money(result.A.cost(240))} and B costs {money(result.B.cost(240))}. At {s.seconds} seconds A costs {money(result.A.total)} and B costs {money(result.B.total)}.">
     <defs><pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse">
       <path d="M-1 1L1 -1 M0 6L6 0 M5 7L7 5" stroke="currentColor" opacity=".28"/>
     </pattern></defs>
@@ -42,7 +42,7 @@
       <path d="M{rx} {y(result.A.cost(root))} L{cursor} {y(result.A.total)} V{y(result.B.total)}Z" fill="url(#hatch)"/>
       <path d="M{rx} {bottom}V29L{label} 24" stroke="#393934" stroke-dasharray="3 4" fill="none"/>
       <rect x={label-57} y="1" width="114" height="24" rx="3" fill="#282a25"/>
-      <text x={label} y="17" text-anchor="middle" class="tag">Tie {Number.isInteger(root) ? "at" : "≈"} {seconds(root)} sec</text>
+      <text x={label} y="17" text-anchor="middle" class="tag">{root < 1 ? "Tie under 1 sec" : "Tie "+(Number.isInteger(root) ? "at" : "≈")+" "+seconds(root)+" sec"}</text>
     {/if}
     <text x={right+12} y="17" class="when">At {s.seconds}s</text>
     <line x1={cursor} x2={cursor} y1={top-3} y2={bottom} stroke="#22251f" stroke-width="1.5"/>

@@ -10,6 +10,7 @@
   let pick = $state<Pick | null>(null)
   let sampled = $state(false)
   let settings = $state(false)
+  let revision = $state(0)
   let path = $state(false)
   let method = $state(false)
   let error = $state('')
@@ -21,7 +22,7 @@
   const scenario = $derived(encode(s,pick ?? 'both'))
   const edited = $derived(encode({...s,seconds:60,seed:4217},'both') !== encode(original(),'both'))
   const crossText = $derived({
-    inside: 'Costs match at '+num(result.crossing ?? 0,4)+' seconds.',
+    inside: 'Costs match at '+num(result.crossing ?? 0,6)+(result.crossing === 1 ? ' second.' : ' seconds.'),
     beyond: 'The lines meet beyond this chart at '+num(result.crossing ?? 0,2)+' seconds.',
     parallel: 'Parallel lines. The cost gap stays fixed.',
     identical: 'Both models cost the same at every fix time.',
@@ -29,6 +30,7 @@
     negative: 'The lines never meet at a nonnegative fix time.'
   }[result.cross])
   function restore() {
+    revision++
     const hash = location.hash.slice(1)
     const parsed = decode(hash)
     s = parsed?.s ?? original()
@@ -144,7 +146,11 @@
         </div>
         <p class="cross">
           {#if result.cross === 'inside'}
-            <b>Break-even {Number.isInteger(result.crossing) ? 'at' : 'near'} {seconds(result.crossing!)} seconds.</b>
+            {#if result.crossing! < 1}
+              <b>Break-even in under one second.</b>
+            {:else}
+              <b>Break-even {Number.isInteger(result.crossing) ? 'at' : 'near'} {seconds(result.crossing!)} {seconds(result.crossing!) === '1' ? 'second' : 'seconds'}.</b>
+            {/if}
             {result.A.slope > result.B.slope ? 'A' : 'B'} needs more manual fixes, so its cost rises faster.
           {:else}{crossText}{/if}
         </p>
@@ -169,6 +175,9 @@
             </tbody>
             <tfoot><tr><th>All-in cost</th>{#each ids as id}<td class={id}>{money(result[id].total)}</td>{/each}</tr></tfoot>
           </table>
+          {#if result.saving > 0 && (result.saving < .01 || money(result.A.total) === money(result.B.total))}
+            <p class="note">The winner uses unrounded costs. The gap is {num(result.saving * 100, 6)}¢ across the batch.</p>
+          {/if}
           <p class="note">Each fix costs <b>{money(s.seconds*s.pay/3600)}</b>. Every mistake is caught and fixed.</p>
         {:else}
           <div class="simulation">
@@ -203,10 +212,14 @@
         <button class="pill" onclick={()=>preset(name)}>{name}</button>
       {/each}
     </section>
+    {#if s.retries && !s.A.retry && !s.B.retry}
+      <p class="note">Every retry fails. Skipping retries would save {money(s.tasks*(100-s.A.first)*s.A.cents/10000)} on A and {money(s.tasks*(100-s.B.first)*s.B.cents/10000)} on B without adding any manual fixes.</p>
+    {/if}
     <details id="assumptions" bind:open={settings}>
       <summary>Edit assumptions</summary>
       <div class="panel">
         <p>All inputs are fictional. Presets restore the original rates and task count, then change the retry odds or pay. Fix time and seed stay put.</p>
+        {#key revision}
         <div class="columns">
           <section>
             <h3>Workload</h3>
@@ -224,6 +237,7 @@
             </section>
           {/each}
         </div>
+        {/key}
         <p>Retry success applies only to tasks that failed once. Hard tasks may fail again, so changing first-pass success leaves the retry rate alone.</p>
         <button class="pill" onclick={()=>{s=original();sampled=false}}>Restore original example</button>
         <button class="pill dark" onclick={()=>{settings=false;window.scrollTo(0,0)}}>View comparison ↑</button>
@@ -260,6 +274,10 @@
         <p>Each task pays for a first attempt. With retries on, each first failure adds one paid call. Multiply paid calls by the per-attempt price, then add the remaining failures times the manual cost per fix.</p>
         <p>Cost per completed task equals the batch total divided by the task count. Here that’s {num(result.A.total * 100 / s.tasks, 6)}¢ for A and {num(result.B.total * 100 / s.tasks, 6)}¢ for B.</p>
         <p>Manual cost equals seconds × hourly pay ÷ 3,600. A second of extra work adds {money(result.A.slope*s.tasks/36e6)} to A and {money(result.B.slope*s.tasks/36e6)} to B across this batch. {crossText}</p>
+        <h3>When do repeat failures erase A’s advantage?</h3>
+        <p>Start with the original one-minute example. A saves $780 on calls, and each manual fix costs $1. B needs four fixes. The totals tie when A needs 784 fixes.</p>
+        <p>Of A’s 2,000 first failures, 1,216 must succeed on retry to tie. That’s 60.8%. Change only A’s retry success. At 61%, A saves $4. At 60%, B saves $16.</p>
+        <p>With <b>Repeated failures</b>, both models fail every retry. At one minute, A needs 2,000 fixes and B needs 200. B saves $1,020, and the break-even time falls to 26 seconds.</p>
         <p>Every error is detected and manual work always succeeds. No hidden errors, fixed overhead or waiting costs are included. Expected counts can be fractional. Values are rounded for display only.</p>
         <p>Scenario v1 · Seed {s.seed}. All prices and success rates are invented for this experiment. No live model is queried.</p>
       </div>
