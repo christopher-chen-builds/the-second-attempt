@@ -1,6 +1,6 @@
 @font-face{font-family:Fraunces;src:url(./fraunces.woff2);font-weight:100 900;font-display:swap}
 @font-face{font-family:Public;src:url(./public-sans.woff2);font-weight:100 900;font-display:swap}
-:root{--paper:#faf7ed;--ink:#22261f;--muted:#5b5d54;--rule:#c9c7ba;--wash:#f0eddf;--rust:#ac3b20;--teal:#006459;--serif:Fraunces,Georgia,serif;background:var(--paper);color:var(--ink);font:16px/1.5 Public,Arial,sans-serif;font-variant-numeric:tabular-nums}
+:root{--paper:#fcfaf2;--ink:#22261f;--muted:#5b5d54;--rule:#c9c7ba;--wash:#f0eddf;--rust:#ac3b20;--teal:#006459;--serif:Fraunces,Georgia,serif;background:var(--paper);color:var(--ink);font:16px/1.5 Public,Arial,sans-serif;font-variant-numeric:tabular-nums}
 *{box-sizing:border-box}
 body,h1,h2,h3,p{margin:0}
 body{padding:0 clamp(20px,6vw,105px)}
@@ -31,8 +31,8 @@ h3{font-size:23px;letter-spacing:-.02em}
 .intro{text-align:center;max-width:880px;margin:clamp(38px,6vh,80px) auto 0}
 .intro p{max-width:655px;margin:20px auto 34px;font-size:19px;line-height:1.6;text-wrap:pretty;color:#42453f}
 .choices{display:grid;grid-template-columns:1fr 1fr;gap:30px}
-.choice{text-align:left;border-top:3px solid;padding:20px 28px 24px;background:#f4eee1;transition:transform .18s}
-.choice.B{background:#e8f0e6}
+.choice{text-align:left;border-top:3px solid;padding:20px 28px 24px;background:#fbe8d9;transition:transform .18s}
+.choice.B{background:#e0f1e9}
 .choice:hover{transform:translateY(-4px)}
 .choice-title{font-size:28px}
 .key{display:inline-block;vertical-align:middle;width:23px;border-top:3px solid;margin-right:3px}
@@ -174,3 +174,23 @@ details[open] summary:after{content:'−'}
   tbody tr:has(+.rule)>*,tbody tr:last-child>*{padding-bottom:7px}
   .note{font-size:12px}
 }
+
+/* Folded slips for the two bids. The total stays on a double rule. */
+.choice { position:relative; border-top-width:4px; padding-bottom:28px }
+.choice::after {
+  content:""; position:absolute; bottom:-1px; inset-inline:0; height:7px;
+  background:radial-gradient(circle at 50% 100%, var(--paper) 4px, transparent 4.5px) 0 0 / 14px 7px repeat-x;
+}
+.choice .odds { display:block; padding-top:12px; border-top:1px dashed currentColor }
+.price { font-weight:580; font-variant-numeric:lining-nums tabular-nums }
+.eyebrow,.scale button,.graph-title span,.by { font-family:Menlo,Consolas,monospace }
+.by { font-size:12px }
+.cta,.tabs,.tabs button { border-radius:1px }
+.breakdown tfoot { border-top:3px double var(--ink) }
+@media (max-width:600px) {
+  .choice { padding-bottom:18px }
+  .choice .odds { padding-top:6px }
+  .scale button { min-height:36px }
+  .by { font-size:10px }
+}
+@media (prefers-reduced-motion:reduce) { .choice:hover { transform:none } }
