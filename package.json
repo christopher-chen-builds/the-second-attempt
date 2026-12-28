@@ -1,0 +1,23 @@
+{
+  "name": "the-second-attempt",
+  "version": "1.0.0",
+  "scripts": {
+    "test": "node --test tests/model.test.mjs && python3 tests/grid.py",
+    "check": "svelte-check --tsconfig ./tsconfig.json",
+    "build": "node scripts/build.mjs",
+    "preview": "node scripts/preview.mjs",
+    "browser": "node tests/browser.mjs"
+  },
+  "type": "module",
+  "private": true,
+  "devDependencies": {
+    "@fontsource-variable/fraunces": "6.0.2",
+    "@fontsource-variable/public-sans": "6.0.1",
+    "axe-core": "4.14.1",
+    "esbuild": "0.28.2",
+    "playwright-core": "1.66.1",
+    "svelte": "5.63.0",
+    "svelte-check": "4.8.2",
+    "typescript": "7.1.2"
+  }
+}
