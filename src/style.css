@@ -90,7 +90,7 @@ tfoot>* >*{padding-top:12px;font-weight:580}
 tfoot th:first-child{color:var(--ink);font-size:21px}
 .note{font-size:13px;line-height:1.55;margin-top:15px}
 .warning{margin:10px 0;color:var(--rust);font-size:14px}
-.presets{gap:10px;flex-wrap:wrap;padding:22px 0;font-size:14px}
+.presets{gap:10px;flex-wrap:wrap;padding:28px 0;font-size:14px}
 .presets strong{margin-right:10px}
 .pill{border:1px solid #85867d;border-radius:24px;padding:8px 16px;font-size:14px;font-weight:520}
 details{border-top:1px solid var(--rule);scroll-margin-top:10px}

@@ -42,7 +42,7 @@
       <path d="M{rx} {y(result.A.cost(root))} L{cursor} {y(result.A.total)} V{y(result.B.total)}Z" fill="url(#hatch)"/>
       <path d="M{rx} {bottom}V29L{label} 24" stroke="#393934" stroke-dasharray="3 4" fill="none"/>
       <rect x={label-57} y="1" width="114" height="24" rx="3" fill="#282a25"/>
-      <text x={label} y="17" text-anchor="middle" class="tag">Tie at {seconds(root)} sec</text>
+      <text x={label} y="17" text-anchor="middle" class="tag">Tie {Number.isInteger(root) ? "at" : "≈"} {seconds(root)} sec</text>
     {/if}
     <text x={right+12} y="17" class="when">At {s.seconds}s</text>
     <line x1={cursor} x2={cursor} y1={top-3} y2={bottom} stroke="#22251f" stroke-width="1.5"/>

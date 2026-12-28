@@ -57,3 +57,11 @@ test('seed replay and sample mean within five standard errors', () => {
     assert.ok(Math.abs(results[i].mean-cost) < 5*Math.sqrt(variance*s.tasks/batches))
   }
 })
+test('version one simulated distribution remains reproducible', () => {
+  const rows = sample({...original(),seconds:180})
+  assert.deepEqual(rows.map(({mean, low, high})=>[Number(mean.toFixed(4)),low,high]),
+    [[1442.8131,1337.36,1544.96],[1032.359,1022.8,1045]])
+  const perfect = {first:100,retry:0,cents:50}
+  const certain = sample({...original(),tasks:4,A:perfect,B:perfect})
+  assert.deepEqual(certain,[{mean:2,low:2,high:2},{mean:2,low:2,high:2}])
+})

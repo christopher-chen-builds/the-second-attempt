@@ -106,14 +106,14 @@
       <p>Run <strong>10,000 tasks</strong>. Each failure gets one retry at the same odds. A reviewer earning <strong>$60 an hour</strong> spends <strong>one minute</strong> fixing each remaining mistake.</p>
       <div class="choices">
         {#each ids as id}
-          <button class={'choice '+id} onclick={()=>choose(id)} aria-label="Pick Model {id}, {s[id].cents} cents per attempt, {s[id].first}% first-pass success">
+          <button class={'choice '+id} onclick={()=>choose(id)}>
             <span class="choice-title">Model {id}<span class="key" aria-hidden="true"></span></span>
             <span class="price">{s[id].cents}¢ <span>per attempt</span></span>
             <span class="dots" aria-hidden="true">
               {#each Array(100) as _, i}<i class={(i*37)%100 >= s[id].first ? 'miss' : ''}></i>{/each}
             </span>
             <span class="odds"><b>{s[id].first}%</b> first-pass success</span>
-            <span class="cta">Pick Model {id} <span>→</span></span>
+            <span class="cta">Pick Model {id} <span aria-hidden="true">→</span></span>
           </button>
         {/each}
       </div>
@@ -140,11 +140,11 @@
         <div class="control">
           <label for="time">Time per manual fix</label><output for="time">{s.seconds} sec</output>
           <input id="time" type="range" min="0" max={maxSeconds} step="1" bind:value={s.seconds} aria-valuetext={s.seconds+' seconds'}/>
-          <div class="scale">{#each [0,1,2,3,4] as minute}<button onclick={()=>s.seconds=minute*60} aria-label={minute+' minutes'}>{minute} min</button>{/each}</div>
+          <div class="scale">{#each [0,1,2,3,4] as minute}<button onclick={()=>s.seconds=minute*60}>{minute} min</button>{/each}</div>
         </div>
         <p class="cross">
           {#if result.cross === 'inside'}
-            <b>Break-even at {seconds(result.crossing!)} seconds.</b>
+            <b>Break-even {Number.isInteger(result.crossing) ? 'at' : 'near'} {seconds(result.crossing!)} seconds.</b>
             {result.A.slope > result.B.slope ? 'A' : 'B'} needs more manual fixes, so its cost rises faster.
           {:else}{crossText}{/if}
         </p>
@@ -258,6 +258,7 @@
       <summary>How the costs work</summary>
       <div class="panel">
         <p>Each task pays for a first attempt. With retries on, each first failure adds one paid call. Multiply paid calls by the per-attempt price, then add the remaining failures times the manual cost per fix.</p>
+        <p>Cost per completed task equals the batch total divided by the task count. Here that’s {num(result.A.total * 100 / s.tasks, 6)}¢ for A and {num(result.B.total * 100 / s.tasks, 6)}¢ for B.</p>
         <p>Manual cost equals seconds × hourly pay ÷ 3,600. A second of extra work adds {money(result.A.slope*s.tasks/36e6)} to A and {money(result.B.slope*s.tasks/36e6)} to B across this batch. {crossText}</p>
         <p>Every error is detected and manual work always succeeds. No hidden errors, fixed overhead or waiting costs are included. Expected counts can be fractional. Values are rounded for display only.</p>
         <p>Scenario v1 · Seed {s.seed}. All prices and success rates are invented for this experiment. No live model is queried.</p>
