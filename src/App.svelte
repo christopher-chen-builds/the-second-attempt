@@ -148,7 +148,7 @@
         <div class="control">
           <label for="time">Time per manual fix</label><output for="time">{s.seconds} sec</output>
           <input id="time" type="range" min="0" max={maxSeconds} step="1" bind:value={s.seconds} aria-valuetext={s.seconds+' seconds'}/>
-          <div class="scale">{#each [0,1,2,3,4] as minute}<button onclick={()=>s.seconds=minute*60}>{minute} min</button>{/each}</div>
+          <div class="scale">{#each [0,1,2,3,4] as minute}<button aria-pressed={s.seconds===minute*60} onclick={()=>s.seconds=minute*60}>{minute} min</button>{/each}</div>
         </div>
         <p class="cross">
           {#if result.cross === 'inside'}

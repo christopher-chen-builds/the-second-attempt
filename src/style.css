@@ -194,3 +194,14 @@ details[open] summary:after{content:'−'}
   .by { font-size:10px }
 }
 @media (prefers-reduced-motion:reduce) { .choice:hover { transform:none } }
+
+.scale button { min-width:44px; border-radius:3px }
+.scale button[aria-pressed=true] { color:var(--paper); background:var(--teal); font-weight:700 }
+.scale button:first-child { margin-left:-4px }
+.scale button:last-child { margin-right:-4px }
+@media(max-width:600px) {
+  .scale { margin-top:0 }
+  .scale button,.tabs button { min-height:44px }
+  .edit { min-height:40px; padding:0 3px }
+  #time { height:40px }
+}
