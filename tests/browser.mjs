@@ -127,6 +127,11 @@ try {
   assert.match(await text('.eyebrow'),/BOTH MODELS/i)
   await page.goto(url+'#v1/A/1/0/999')
   await page.getByRole('alert').waitFor()
+  await page.waitForURL(url)
+  // A second bad fragment arrives while the pick screen is already visible.
+  await page.goto(url+'#v1/both/10000/60/60/1/4217/2/80/101/10/98/98')
+  await page.waitForURL(url)
+  assert.match(await text('[role=alert]'),/Invalid scenario link/)
   await title('Which model costs less?')
   console.log('Controls, pointer drag, keyboard, worker replay, links and malformed input passed')
   // Type real keystrokes. A single fill event cannot catch partial-prefix commits.
@@ -155,6 +160,24 @@ try {
   await tasks.press('Escape')
   assert.equal(await tasks.inputValue(),'10000')
   const qA = field('Retry success after failure (%)').first()
+  for (const invalid of ['101','-5','0.5','3e1']) {
+    await typeNumber(qA,invalid)
+    assert.equal(await qA.getAttribute('aria-invalid'),'true')
+    await qA.press('Enter')
+    assert.equal(await qA.inputValue(),'80')
+    assert.equal(page.url(),url+'#'+encode(original(),'A'))
+  }
+  await typeNumber(qA,'0')
+  await qA.press('Enter')
+  assert.match(await text('.presets + .note'),/save \$40 on A without/)
+  await page.getByRole('combobox').selectOption({label:'None'})
+  await page.reload()
+  await click(/Edit assumptions/)
+  assert.equal(await qA.isDisabled(),true)
+  assert.equal(await qA.inputValue(),'0')
+  assert.equal(await page.locator('.presets + .note').count(),0)
+  await page.getByRole('combobox').selectOption({label:'One'})
+  assert.match(await text('.presets + .note'),/save \$40 on A without/)
   await typeNumber(qA,'61')
   await qA.press('Enter')
   await title('Model A saves $4.')
@@ -222,6 +245,23 @@ try {
     await title('It’s a tie.')
     await click(/Edit assumptions/)
     await layout('Extreme inputs '+width)
+    if (width <= 390) {
+      const perfect = {first:100,retry:0,cents:5}
+      await load({...original(),pay:0,A:perfect,B:perfect})
+      await layout('Coincident lines '+width)
+      assert.equal(await page.locator('.presets + .note').count(),0)
+      const heading = await page.locator('.plot .when').boundingBox()
+      const label = await page.locator('.plot .A .direct').boundingBox()
+      assert.ok(heading.y+heading.height < label.y,'Time label overlaps the model name')
+      await load({...original(),tasks:50000,pay:500,seconds:240,A:m,B:{...m,first:2}})
+      await layout('Long totals '+width)
+      const lineCounts = await page.locator('tfoot td').evaluateAll(cells=>cells.map(cell=>{
+        const range = document.createRange()
+        range.selectNodeContents(cell)
+        return range.getClientRects().length
+      }))
+      assert.deepEqual(lineCounts,[1,1],'Do not split prices across lines')
+    }
     console.log(width+' × '+height+' passed')
   }
   assert.deepEqual(errors,[])

@@ -21,8 +21,10 @@
   }
   function labelY(id:'A'|'B') {
     const a = y(result.A.cost(maxSeconds)), b = y(result.B.cost(maxSeconds))
-    if (Math.abs(a-b) > 41) return id === 'A' ? a : b
-    const middle = Math.max(top+14,Math.min(bottom-22,(a+b)/2))
+    // Reserve space below the time heading even when both lines hit the top tick.
+    const firstLabel = top + 6
+    if (Math.abs(a-b) > 41) return Math.max(firstLabel, id === 'A' ? a : b)
+    const middle = Math.max(firstLabel+21,Math.min(bottom-22,(a+b)/2))
     return middle + ((a <= b) === (id==='A') ? -21 : 21)
   }
 </script>

@@ -19,6 +19,9 @@
   let failed = $state(false)
   let copyTimer: ReturnType<typeof setTimeout>
   const result = $derived(compare(s))
+  const futileRetries = $derived(ids.filter(id =>
+    result[id].extra > 0 && s[id].retry === 0 && s[id].cents > 0
+  ))
   const scenario = $derived(encode(s,pick ?? 'both'))
   const edited = $derived(encode({...s,seconds:60,seed:4217},'both') !== encode(original(),'both'))
   const crossText = $derived({
@@ -35,13 +38,16 @@
     const parsed = decode(hash)
     s = parsed?.s ?? original()
     pick = parsed?.pick ?? null
+    // An invalid fragment can arrive while the pick is already null.
+    // In that case the scenario effect has no state change to observe.
+    if (hash && !parsed) history.replaceState(null, '', location.pathname + location.search)
     error = hash && !parsed ? 'Invalid scenario link. Showing the original example.' : ''
     sampled = settings = method = path = false
   }
   restore()
   $effect(() => {
     const target = location.pathname + location.search + (pick ? '#'+scenario : '')
-    history.replaceState(null,'',target)
+    if (target !== location.pathname + location.search + location.hash) history.replaceState(null,'',target)
     copied = ''
   })
   $effect(() => {
@@ -173,7 +179,7 @@
               <tr class="rule"><th>Call fees</th>{#each ids as id}<td>{money(result[id].fees)}</td>{/each}</tr>
               <tr><th>Labor</th>{#each ids as id}<td>{money(result[id].labor)}</td>{/each}</tr>
             </tbody>
-            <tfoot><tr><th>All-in cost</th>{#each ids as id}<td class={id}>{money(result[id].total)}</td>{/each}</tr></tfoot>
+            <tfoot><tr><th>All-in cost</th>{#each ids as id}<td class={id} style:white-space="nowrap">{money(result[id].total)}</td>{/each}</tr></tfoot>
           </table>
           {#if result.saving > 0 && (result.saving < .01 || money(result.A.total) === money(result.B.total))}
             <p class="note">The winner uses unrounded costs. The gap is {num(result.saving * 100, 6)}¢ across the batch.</p>
@@ -212,8 +218,9 @@
         <button class="pill" onclick={()=>preset(name)}>{name}</button>
       {/each}
     </section>
-    {#if s.retries && !s.A.retry && !s.B.retry}
-      <p class="note">Every retry fails. Skipping retries would save {money(s.tasks*(100-s.A.first)*s.A.cents/10000)} on A and {money(s.tasks*(100-s.B.first)*s.B.cents/10000)} on B without adding any manual fixes.</p>
+    {#if futileRetries.length}
+      {const savings = $derived(futileRetries.map(id => money(s.tasks*(100-s[id].first)*s[id].cents/10000)+' on '+id))}
+      <p class="note">{futileRetries.length === 2 ? 'Every retry fails.' : 'Every retry on Model '+futileRetries[0]+' fails.'} Skipping those retries would save {savings.join(' and ')} without adding any manual fixes.</p>
     {/if}
     <details id="assumptions" bind:open={settings}>
       <summary>Edit assumptions</summary>
