@@ -247,7 +247,7 @@
         {/key}
         <p>Retry success applies only to tasks that failed once. Hard tasks may fail again, so changing first-pass success leaves the retry rate alone.</p>
         <button class="pill" onclick={()=>{s=original();sampled=false}}>Restore original example</button>
-        <button class="pill dark" onclick={()=>{settings=false;window.scrollTo(0,0)}}>View comparison ↑</button>
+        <button class="pill dark" onclick={async()=>{settings=false;await tick();document.querySelector('h1')?.focus({preventScroll:true});window.scrollTo(0,0)}}>View comparison ↑</button>
       </div>
     </details>
     <details bind:open={path}>
